@@ -464,3 +464,175 @@ OS de logística em 4 telas e de manutenção em 3. O microfone escuta uma frase
 - **OS de logística:** carga leve ou pesada.
 - **OS da frota feita por prestador:** ao programar, nasce sozinha a OS de logística "Levar veículo à oficina"; ao concluir, a OS "Buscar veículo na oficina". Na conclusão há o campo "Valor pago pelo serviço".
 - **Controle de Eficiência** (menu de todas as áreas): ranking de consumo dos veículos e ranking dos funcionários (missões, tempo médio, missão mais longa). A coordenação geral vê também o custo de cada missão (equipe + combustível + óleo + pneus + extras) e cadastra os salários. Os salários ficam protegidos no banco: só quem tem acesso a todas as áreas vê.
+
+## Atualização 38 · Lista da Manutenção
+Os números das abas de Chamados e OS passam a contar só o que aparece na lista; OS de veículo ficam em Frota › OS da frota.
+
+## Atualização 39 · TV e celular da manutenção
+**Rodar no Supabase:** `supabase/25_painel_manutencao.sql` (uma vez). No fim aparecem 5 itens "OK".
+- **Dois logins novos** (Cadastros › Usuários › Acesso):
+  - **TV da manutenção · só mostra:** abre direto o painel da TV com as OS a fazer (por prioridade), em execução (com quem está fazendo) e finalizadas nas últimas 24 h. Passou do prazo, pisca em vermelho. Não altera nada.
+  - **Celular da manutenção · equipe:** o celular do setor. A equipe toca na OS, escolhe quem vai fazer (especialistas aparecem primeiro), inicia, pausa e finaliza dizendo o que foi feito (foto opcional).
+- **Prazos pela prioridade**, contados da abertura: urgente 2 h · alta até 23h59 do mesmo dia · média até 23h59 do 2º dia seguinte · baixa até 23h59 do 3º dia seguinte.
+- **Especialidades** de cada pessoa (Cadastros › Equipe › Editar), podendo marcar várias.
+- Ao criar a OS, o gestor define a prioridade; a equipe não precisa ser escolhida (fica "Equipe da manutenção").
+- O gestor vê a mesma tela da TV no menu **Painel TV**.
+
+## Atualização 40 · Atualização automática
+As telas se atualizam sozinhas: na hora pelo tempo real do Supabase e, como reserva, a cada 30 segundos. Ao desbloquear o celular ou voltar para a aba, a tela também se atualiza. Quando entra OS ou pedido novo, aparece um aviso. O que está sendo digitado num formulário não é apagado.
+
+## Atualização 41 · Novo visual da TV da manutenção
+Cabeçalho em degradê marsala com a assinatura dourada, indicador "Ao vivo", indicadores no topo (a fazer, em execução, atrasadas, finalizadas e % no prazo), cartões com barra de prazo, iniciais de quem está fazendo e alerta piscando em vermelho no que passou do prazo.
+
+## Atualização 42 · Rotas da logística
+**Rodar no Supabase:** `supabase/26_rotas.sql` (uma vez). No fim aparecem 5 itens "OK".
+- **No celular do motorista**, a rota tem 4 passos: **Saí com o veículo** (checklist rápido de 6 itens + km), **Começar a rota** (marca as OS que vão juntas + km), **Terminei a rota** (km) e **Devolvi o veículo** (km; a hora é registrada sozinha). Dá para incluir outra OS no meio do caminho. Item ruim no checklist abre OS da frota sozinho.
+- Cada OS continua com as suas paradas, fotos e assinatura, sem pedir km.
+- **Custo:** o percurso da rota (km e horas da saída à devolução, combustível, óleo, pneus e equipe) é um só e é dividido entre as OS pela distância de cada uma. Assim o custo do dia não soma o mesmo percurso duas vezes.
+- **Cadastros › Distâncias:** km entre as unidades, usado na divisão. Sem a distância, divide pelo número de paradas.
+- **Menu Rotas** (Logística): as rotas de cada dia, com os horários, os km, as OS de cada rota, a parte de cada uma e o custo do dia.
+
+## Atualização 43 · Fotos mais leves
+**Rodar no Supabase:** `supabase/27_fotos_leves.sql` (uma vez). No fim aparecem 3 itens "OK".
+- Fotos novas guardadas em 1024 px e qualidade reduzida: cerca de 100 KB cada (antes passavam de 400 KB). No máximo 3 por etapa.
+- Foto só é obrigatória quando há problema: avaria ou falta relatada na entrega, item ruim no checklist de saída da rota ou no checklist da manutenção. Nos demais casos é opcional.
+- Comprovante da entrega final: nome e assinatura de quem recebeu (ou uma foto, se não der para assinar).
+- Cadastros › Regras › **Fotos antigas** (coordenação geral): apaga as fotos das OS encerradas há mais de 6 meses, mantendo histórico, textos e assinaturas.
+
+## Atualização 44 · Horário informado, OS no caminho e TV estilo aeroporto
+**Rodar no Supabase:** `supabase/28_campo_autonomo.sql` (uma vez). No fim aparecem 4 itens "OK".
+- **Horário informado à mão:** se o celular descarregou ou ficou sem internet, a equipe toca em **"Aconteceu em outro horário?"** e informa dia e hora. Vale na saída do veículo, no início e no fim da rota, na devolução, em cada retirada e entrega, no início e no fim da manutenção (app de campo e celular da manutenção). O sistema não aceita horário no futuro, com mais de 7 dias ou antes da etapa anterior. O histórico marca "horário informado".
+- **Nova OS no caminho:** o motorista cria a OS sozinho quando pedem outro serviço no trajeto: de onde e para onde (unidade cadastrada ou endereço escrito), o que levar, carga, quem pediu e telefone. Em rota, a OS já entra na rota e no mesmo veículo; sem rota, fica nas missões dele.
+- **Coordenação:** essas OS aparecem com o selo **"Criada no campo"**. Na OS, confira e toque em **Marcar como revisada**.
+- **TV da manutenção estilo painel de aeroporto:** quadro escuro com as colunas Prioridade, OS, Serviço, Local, Responsável, Prazo e Situação. As atrasadas ficam no topo e piscam; a lista vira de página sozinha a cada 12 segundos. Ao lado, as finalizadas das últimas 24 h; embaixo, um letreiro com o que está acontecendo agora.
+
+## Atualização 45 · Ordens do dia
+Não precisa rodar nada no Supabase.
+- **Painel da logística e Painel da manutenção:** novo quadro **Ordens do dia** no topo, em três colunas: **A fazer** (programadas ou pedidas no dia e, hoje, também as pendentes que ficaram de dias anteriores), **Em execução** e **Feitas**. Use ‹ e › para ir de um dia para outro, escolha a data no calendário ou toque em **Hoje**. Toque numa OS para abrir; **Ver na lista** abre a lista já filtrada naquele dia.
+- **Ordens (logística), Chamados e OS (manutenção) e OS da frota:** nova linha **Dia** com Todos os dias · Hoje · Ontem · calendário. Com um dia escolhido, as abas viram Tudo do dia · A fazer · Em execução · Feitas · Canceladas, com a contagem de cada uma.
+
+## Atualização 46 · TV mais sóbria
+Não precisa rodar nada no Supabase. A TV da manutenção ficou só com as cores do Monte Carlo (preto, marsala, dourado e bege), sem selos coloridos. O vermelho aparece apenas no que está atrasado, com um aviso discreto. Dentro do sistema (menu Painel TV), o quadro fica mais compacto para caber na tela do computador.
+
+## App Android (APK, sem loja)
+O app abre o sistema da Vercel em tela cheia, com o ícone do Facilities MC. Câmera, microfone, assinatura e login funcionam como no Chrome, e as atualizações do sistema chegam sozinhas, sem instalar o APK de novo.
+- `android/`: projeto do app (pacote `br.com.grupomontecarlo.facilities`).
+- `.github/workflows/apk.yml`: o GitHub monta e assina o APK sozinho.
+- `.well-known/assetlinks.json`: prova que o app é do site, para abrir sem barra de endereço.
+- `.vercelignore`: a Vercel não publica as pastas do app.
+- **A chave de assinatura (arquivo .keystore) e a senha NÃO vão para o GitHub.** Elas ficam nos segredos do repositório e numa cópia guardada com a coordenação. Sem a mesma chave, um APK novo não instala por cima do antigo.
+
+## Atualização 47 · Tela cheia no computador
+Não precisa rodar nada no Supabase. No computador o sistema passa a ocupar a largura toda da tela (antes parava em 1280 px), com margens laterais que crescem conforme o monitor. No celular nada muda.
+
+## Atualização 48 · Gestão por área e traslado de funcionários
+Não precisa rodar nada no Supabase.
+- **Gestão separada:** em Logística, a Gestão mostra só a logística; em Manutenção, só a manutenção; e a Frota ganhou a sua Gestão (OS da frota, serviços lançados e combustível por veículo, custo por km). Resumo para a gerência, PDF e CSV também saem só da área aberta.
+- **Traslado de funcionários:** na Nova OS da logística, escolha **Traslado de funcionários** no primeiro passo. As paradas viram **Embarque** e **Desembarque**, e em vez de itens você informa quantas pessoas vão (e, se quiser, o nome de cada uma). No celular o motorista só confirma o embarque e o desembarque: sem foto e sem assinatura.
+- Menu da Frota mais compacto para caber na tela.
+
+## Atualização 49 · Crédito no rodapé
+Não precisa rodar nada no Supabase. Rodapé em todas as telas (e numa linha discreta no fim da TV da manutenção): "Idealizado e desenvolvido por Anderson TB · Facilities Grupo Monte Carlo · Coordenação de Logística e Frota · Tel. (11) 92588-6004", com o número da versão.
+
+## Atualização 50 · Registrar etapas depois (sem bateria ou sem internet)
+Não precisa rodar nada no Supabase.
+- **Celular da equipe:** quando a etapa anterior (ou o horário marcado) já passou há mais de 2 horas, o campo **"Quando aconteceu?"** já abre sozinho em cada etapa (saída, início da rota, retirada/embarque, entrega/desembarque, fim da rota, devolução, início e fim da manutenção), com o aviso "Está registrando depois?". Missões de dias anteriores aparecem em **De dias anteriores**. Vale até 7 dias para trás.
+- **Coordenação (computador):** ao registrar a saída, uma parada, a conclusão da OS de logística, ou iniciar e concluir uma OS de manutenção pela própria OS, há o campo **Quando** (até 60 dias para trás). Assim a coordenação lança tudo depois, no horário certo, quando a equipe não conseguiu.
+- Nunca aceita horário no futuro nem antes da etapa anterior. O histórico marca "horário informado".
+
+## Atualização 51 · Corrigir km, excluir cadastros e importar abastecimentos
+**Rodar no Supabase:** `supabase/29_corrigir_excluir_importar.sql` (uma vez). No fim aparecem 4 itens "OK".
+- **Corrigir km:** na página do veículo (Frota › Veículos › abrir o veículo), botão **Corrigir km** no quadro Quilometragem. Informe o km certo e o motivo. O km informado vale a partir de agora; os registros antigos ficam no histórico, mas não contam mais.
+- **Excluir cadastro feito por engano:** em Cadastros (Equipe, Veículos, Locais, Setores, Solicitantes e Prestadores), botão **Excluir** (só a coordenação geral). Se o cadastro já estiver em uso em alguma OS, rota ou abastecimento, o sistema não apaga e mostra onde está em uso: aí desative (ou junte com o certo, em Locais e Setores).
+- **Importar abastecimentos:** em Frota › Combustível, botão **Importar planilha** (Excel ou CSV). A planilha precisa das colunas **Placa** e **Valor**; **Litros**, **Data** e **Km** são opcionais. O sistema confere cada placa (formato antigo e Mercosul), mostra o que vai lançar, avisa placas não cadastradas e linhas que parecem já lançadas, e lança cada valor no veículo certo.
+
+## Atualização 52 · Excluir veículo junto com o histórico dele
+**Rodar no Supabase:** `supabase/30_excluir_com_historico.sql` (uma vez). No fim aparecem 2 itens "OK".
+- Em Cadastros › Veículos › **Excluir**: se o veículo só tem histórico próprio (serviços, conferências ou abastecimentos) e não aparece em nenhuma OS nem rota, aparece o botão **Excluir veículo e esse histórico** (pede confirmação). Se aparecer em OS ou rota, continua bloqueado: desative.
+
+## Atualização 53 · Custo de combustível pelo km real do odômetro
+Não precisa rodar nada no Supabase.
+- **Problema resolvido:** um veículo usado também em serviços que não entram no sistema (ex.: Renegade no traslado de clientes) tinha o combustível da quinzena inteira dividido só pelos poucos km das OS, e cada OS ficava cara demais.
+- **Conferência semanal:** o campo **Km atual do veículo** é obrigatório (não salva sem ele e avisa se for menor que o último).
+- **Custo real por km** = valor abastecido na quinzena ÷ km que o veículo rodou na quinzena pelo odômetro (conferências, rotas, OS, serviços ou km do painel do lançamento). Quando as leituras não cobrem a quinzena inteira, o km aparece com "≈" (estimado).
+- **Cada OS (e cada rota)** paga só os km da missão × esse custo real por km. A gaveta da OS mostra a conta. Sem leitura de odômetro, continua usando o consumo esperado do cadastro.
+- Em Combustível, lançamentos sem km de odômetro aparecem com "falta km" (os km das OS não entram mais na conta do R$/km).
+
+## Atualização 54 · O que cada funcionário fez
+Não precisa rodar nada no Supabase.
+- Novo item no menu: **Funcionários** (Por funcionário), nas três áreas. Sem escolher ninguém, mostra a equipe toda no período (OS concluídas, em andamento, rotas, conferências e lavagens, horas e km). Clicando no nome, aparece tudo o que a pessoa fez, dia a dia: OS da logística, rotas, OS da manutenção, OS da frota, conferências e lavagens registradas por ela.
+- Filtros: período (hoje, 7 dias, quinzena, mês, 30/90 dias, ano ou datas escolhidas), situação (só o concluído ou tudo, inclusive em andamento) e tipo de serviço. Clique numa OS para abri-la. Botões **Exportar CSV** e **Imprimir / PDF**.
+- Em Ordens (logística) e em Chamados e OS (manutenção), novo filtro **Funcionário** dentro de Filtros.
+- No Controle de Eficiência › Funcionários, o nome de cada pessoa abre a página dela.
+- Conferências e lavagens aparecem para quem tem acesso ao app (ficha da equipe ligada ao usuário).
+
+## Atualização 55 · Escolher motorista, ajudantes e veículo em caixas de seleção
+Não precisa rodar nada no Supabase.
+- Na Nova OS (passo a passo e formulário completo), o quadro **Equipe e veículo** tem caixas de seleção: **Motorista** (motoristas primeiro), **Veículo** (agrupado por tipo, com placa) e **Ajudantes** (cada ajudante escolhido vira uma etiqueta com × para tirar).
+- Abaixo do veículo aparece o km atual e avisos úteis: conferência atrasada ou veículo em rota agora.
+- O motorista é a primeira pessoa da OS; nas OS antigas, quem tem a função Motorista é mostrado como motorista.
+
+## Atualização 56 · OS da logística registrada depois sem cair como atrasada
+Não precisa rodar nada no Supabase.
+- O atraso da OS sempre foi calculado pelo horário de conclusão informado (não pela hora em que se registra). O risco era esquecer de trocar o horário, que vem preenchido com "agora".
+- Na última etapa (entrega final ou desembarque), se o prazo da OS já passou, o campo **"Quando terminou?"** abre sozinho com o aviso **"O prazo desta OS já passou"**, no celular da equipe e no painel da coordenação.
+- Enquanto a pessoa escolhe o dia e a hora, aparece na hora: **"Com este horário a OS fica no prazo"** (verde) ou **"fica atrasada 1 h 09 min"** (vermelho), com o prazo ao lado.
+
+## Atualização 57 · A OS da logística termina na volta à base
+**Rodar o script `supabase/31_volta_base.sql` no SQL Editor do Supabase** (uma vez; o resultado mostra 4 linhas OK).
+- **Base de cada pessoa:** em Cadastros › Equipe, cada motorista ganha o campo **Base (onde pega e devolve o veículo)**. Quem é do Monte Carlo sai e volta ao Monte Carlo; quem é do Mirage sai e volta ao Mirage.
+- **Celular do motorista, mais simples:** "Sair com o veículo" agora faz tudo numa tela só: veículo, OS que vai fazer, base, checklist e km. Acabou a tela separada "Começar a rota".
+- **Na última entrega a OS não encerra:** ela fica **Voltando à base**. A OS só termina quando o motorista toca **Cheguei na base** e informa o km. Acabaram as telas "Terminei a rota" e "Devolvi o veículo": a chegada na base faz as duas coisas.
+- **Painel da coordenação:** na última parada o botão é "Registrar entrega" (sem km). Depois aparece **Registrar volta à base**, com o km e a hora. O aviso no WhatsApp já pode ser enviado na entrega.
+- **Atraso só na saída:** a OS fica "Atrasada" quando ainda não saiu e passou do horário marcado. Depois que saiu, não conta mais atraso. Indicadores: "Saíram no horário".
+- **Tempo médio por serviço:** o sistema compara cada missão com a média dos serviços iguais (mesma base, mesmas paradas, mesmo tipo) e avisa **Acima do tempo médio** (15% acima da média, no mínimo 10 minutos). A média aparece depois de 3 serviços iguais. Nova aba em Controle de Eficiência › **Tempo por serviço**, e um indicador no Painel.
+
+## Atualização 58 · Setor de cada pessoa e técnicos em caixa suspensa
+**Rodar o script `supabase/32_setores_equipe.sql` no SQL Editor do Supabase** (uma vez; mostra 1 linha OK).
+- **Setor onde trabalha:** em Cadastros › Equipe, cada pessoa tem um setor: Logística, Manutenção, Frota, Estacionamento, Logística e manutenção ou Outro setor. A pessoa não precisa ter login: é só cadastrar o nome.
+- **Filtro por setor** em Cadastros › Equipe, com a quantidade de pessoas em cada um. Quem é cadastrado pela área da Manutenção já vem com o setor Manutenção.
+- **Execução da manutenção:** só aparecem as pessoas do setor **Manutenção** (ou Logística e manutenção). Nas OS de veículo, aparece também quem é da Frota. Na logística, só Logística, Frota e Logística e manutenção.
+- **Celular da manutenção (login único):** quem estiver na casa abre a OS, escolhe o próprio nome em **"Quem está fazendo?"** (caixa suspensa) e toca em Iniciar. Dá para juntar mais pessoas em "Mais alguém".
+- **Nova OS da manutenção:** "Quem vai fazer" e "Mais alguém" também em caixa suspensa, com os especialistas da categoria no topo.
+
+## Atualização 59 · OS com equipe e veículo não fica presa em "Registrada"
+Não precisa rodar nada no Supabase.
+- Antes, a OS só passava para **Agendada** com data, equipe e veículo. Quem salvava só a equipe e o veículo (sem data) via a OS continuar em "Registrada", com o botão "Agendar equipe e veículo".
+- Agora, com equipe e veículo e sem data, a OS fica **agendada para agora**: aparece no celular do motorista e o botão **Saída do veículo** já aparece no painel. Vale no formulário completo e no passo a passo.
+
+## Atualização 60 · Som e notificação de nova missão
+Não precisa rodar nada no Supabase.
+- **Celular da equipe de campo:** quando a coordenação escala a pessoa numa OS (logística, traslado ou manutenção), toca um som, o celular vibra, aparece uma faixa no topo com **Ver** e, se o app estiver em segundo plano, uma notificação do Android. Se ninguém abrir, o som repete até 3 vezes (a cada 1 min e meio).
+- **Celular da manutenção:** o mesmo aviso quando entra uma OS nova na fila (urgente aparece como URGENTE).
+- **Ativar:** na primeira vez, o celular mostra o cartão **Ative o aviso de nova missão**. Toque em **Ativar avisos** e permita as notificações. **Testar som** toca o aviso.
+- Arquivo novo `sw.js` (mostra as notificações). O app Android passa a entregar as notificações (pasta `android`): gere e instale o APK novo.
+- Com o app **fechado** de vez, o Android pode não avisar (isso precisa de notificação por servidor, o "push"; fica para uma próxima etapa).
+
+## Atualização 61 · Corrigir o km de um dia (sem excluir nada)
+**Rodar o script `supabase/33_recalcular_km.sql` no SQL Editor do Supabase** (uma vez; mostra 1 linha OK).
+- Na página do veículo, botão **Corrigir km de um dia**: escolhe o dia e aparecem todos os km registrados naquele dia (saída e volta das rotas, OS, conferências e serviços). Corrija só o que está errado, escreva o motivo e salve.
+- Nada é excluído: as OS, as rotas e os horários continuam iguais. No histórico de cada OS (e na observação da rota) fica o valor antigo, o novo, quem corrigiu e o motivo.
+- Depois de salvar, o km atual do veículo é recalculado com os km certos.
+- Atalho: na OS com veículo, botão **Corrigir km**, que abre a correção já no dia da OS. Quando o km da chegada fica menor que o da saída, a mensagem leva direto para essa correção.
+
+## Atualização 62 · Veículo da OS diferente do veículo da rota
+Não precisa rodar nada no Supabase (mas o script 33 da atualização 61 precisa estar rodado).
+- **Causa do km errado:** em "Sair com o veículo", o celular vinha marcado com o último veículo usado no aparelho (ex.: Renault Master), e não com o veículo da OS (ex.: Fiorino). A rota saía com o km da Master, e a OS da Fiorino não fechava com o km certo.
+- **Agora** o veículo marcado na OS vem escolhido na saída. Se o motorista escolher outro, aparece o aviso "OS-0075 está marcada para Fiorino. Você escolheu Renault Master…" e ele precisa confirmar. Confirmando, a OS passa para o veículo que realmente saiu.
+- **Rotas que já saíram assim:** na OS aparece o quadro **Veículo diferente**, com dois botões: **Foi a Fiorino: corrigir a rota** (a rota passa para a Fiorino e abre o Corrigir km de um dia para acertar o km da saída) ou **Foi a Master: corrigir a OS** (a OS passa para a Master).
+
+## Atualização 63 · Rota esquecida aberta (OS de vários dias juntas)
+Não precisa rodar nada no Supabase (o script 33 da atualização 61 precisa estar rodado).
+- **Causa:** uma rota que não foi encerrada (sem "Cheguei na base") continuava aberta nos dias seguintes. Toda OS nova do motorista entrava nela, com o veículo e o km do dia em que ela saiu. Por isso uma OS de hoje aparecia "junto com" OS de outros dias e não fechava com o km certo.
+- **Rotas › Rota aberta de outro dia:** quadro vermelho no topo da página Rotas e na OS, com o botão **Arrumar a rota**. Nele você marca quais OS foram naquela saída, corrige o veículo e o km da saída, encerra a rota (hora e km da chegada, ou "Não sei os km desta saída") e as OS de hoje vão para uma **rota nova** com o veículo e o km certos. Nada é excluído e fica registrado quem arrumou.
+- **No celular:** rota aberta de outro dia aparece em vermelho ("Aberta desde 23/11"). OS nova não entra mais nela: o motorista é avisado para encerrar a rota antiga primeiro (ou avisar a coordenação). Ao incluir uma OS de outro veículo numa rota, aparece aviso e é preciso confirmar.
+- O botão **Arrumar rota** também fica em cada rota da página Rotas.
+
+## Atualização 64 · Cadastros por área, salário no cadastro e vários ajudantes
+Rode no Supabase o script **34_areas_cadastros.sql** (pode rodar mais de uma vez; a conferência no final deve dizer OK nas duas linhas).
+- **Equipe e Prestadores separados por área:** em Cadastros, a Logística vê só a equipe e os prestadores da Logística; a Manutenção, os seus; a Frota, os seus. Locais, Setores, Veículos e Distâncias continuam os mesmos para todos.
+- **Pessoa em mais de uma área:** no cadastro da equipe, marque as áreas em que ela trabalha (ex.: Logística e Manutenção). Ela aparece nas listas de cada área marcada.
+- **Prestadores:** cada um atende as áreas marcadas. Os que já existiam ficaram na Manutenção (os de veículos, também na Frota).
+- **Salário no cadastro do funcionário:** a coordenação geral cadastra o salário, as horas trabalhadas no mês e os encargos, e já vê o custo por hora. É o mesmo valor da aba Salários da Eficiência, usado no custo das OS. As outras pessoas não veem o salário.
+- **Ajudantes:** na criação da OS, os ajudantes agora são botões. Toque em quantos quiser.
+- Corrigido: as especialidades (e as áreas) do cadastro da equipe não marcavam ao tocar.
